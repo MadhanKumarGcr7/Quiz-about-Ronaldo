@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CR7 Ultimate Challenge</title>
+    <style>
+        :root {
+            --correct-color: #2ecc71;
+            --wrong-color: #e74c3c;
+            --gold: #f1c40f;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            /* EDIT THIS LINE: Change 'ronaldo-bg.jpg' to your actual file name */
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                        url('ronaldo-bg.jpg') no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+        }
+
+        #quiz-card {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 20px rgba(241, 196, 15, 0.3);
+        }
+
+        h2 { font-size: 1.5rem; margin-bottom: 25px; }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            background: #333;
+            border: 1px solid #555;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        /* Logic Styles */
+        .correct { background-color: var(--correct-color) !important; color: white; border-color: white; }
+        .wrong { background-color: var(--wrong-color) !important; color: white; border-color: white; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+
+        #controls { margin-top: 30px; }
+        #next-btn {
+            background: var(--gold);
+            color: black;
+            border: none;
+            padding: 12px 30px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            display: none;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-card">
+    <div id="game-box">
+        <h3 id="progress">Question 1/10</h3>
+        <h2 id="question-text">Question loading...</h2>
+        <div id="options-container" class="options-grid"></div>
+        <div id="controls">
+            <button id="next-btn">Next Question →</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h1 style="color: var(--gold);">Full Time!</h1>
+        <p id="score-text" style="font-size: 1.5rem;"></p>
+        <button onclick="location.reload()" id="next-btn" style="display:inline-block">Rematch?</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Which club did Ronaldo join from Manchester United in 2009?", a: ["Juventus", "Real Madrid", "PSG", "Bayern Munich"], cor: 1 },
+        { q: "How many Champions League titles did he win with Real Madrid?", a: ["2", "3", "4", "5"], cor: 2 },
+        { q: "Who is the only player to have more Ballon d'Ors than Ronaldo?", a: ["Zidane", "Pele", "Messi", "Ronaldinho"], cor: 2 },
+        { q: "What was Ronaldo's jersey number during his first season at Real Madrid?", a: ["7", "9", "10", "17"], cor: 1 },
+        { q: "In which year did he win his first Ballon d'Or?", a: ["2007", "2008", "2009", "2010"], cor: 1 },
+        { q: "Which national team does he captain?", a: ["Brazil", "Spain", "Portugal", "Italy"], cor: 2 },
+        { q: "Ronaldo is the all-time leading scorer in which tournament?", a: ["World Cup", "Euros", "FA Cup", "Copa America"], cor: 1 },
+        { q: "Which manager famously coached him at Man Utd?", a: ["Mourinho", "Ancelotti", "Sir Alex Ferguson", "Guardiola"], cor: 2 },
+        { q: "What is his middle name?", a: ["Santos", "Aveiro", "Dos Santos", "Guedes"], cor: 2 },
+        { q: "How many career goals has he surpassed (approx)?", a: ["600", "700", "800", "900"], cor: 3 }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+
+    const qText = document.getElementById("question-text");
+    const optCont = document.getElementById("options-container");
+    const nextBtn = document.getElementById("next-btn");
+    const progressText = document.getElementById("progress");
+
+    function initQuiz() {
+        nextBtn.classList.add("hidden");
+        const currentQ = questions[currentIdx];
+        qText.innerText = currentQ.q;
+        progressText.innerText = `Question ${currentIdx + 1}/10`;
+        optCont.innerHTML = "";
+
+        currentQ.a.forEach((option, i) => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerText = option;
+            btn.onclick = () => selectAnswer(btn, i);
+            optCont.appendChild(btn);
+        });
+    }
+
+    function selectAnswer(selectedBtn, index) {
+        const correctIdx = questions[currentIdx].cor;
+        const allBtns = document.querySelectorAll(".option-btn");
+
+        // Disable all buttons after selection
+        allBtns.forEach(btn => btn.classList.add("disabled"));
+
+        if (index === correctIdx) {
+            selectedBtn.classList.add("correct");
+            score++;
+        } else {
+            selectedBtn.classList.add("wrong");
+            // Highlight the correct one so the user learns
+            allBtns[correctIdx].classList.add("correct");
+        }
+
+        nextBtn.style.display = "inline-block";
+    }
+
+    nextBtn.onclick = () => {
+        currentIdx++;
+        if (currentIdx < questions.length) {
+            nextBtn.style.display = "none";
+            initQuiz();
+        } else {
+            showFinalScore();
+        }
+    };
+
+    function showFinalScore() {
+        document.getElementById("game-box").classList.add("hidden");
+        const res = document.getElementById("result-screen");
+        res.classList.remove("hidden");
+        document.getElementById("score-text").innerText = `Final Score: ${score} / 10`;
+    }
+
+    initQuiz();
+</script>
+</body>
+</html>
